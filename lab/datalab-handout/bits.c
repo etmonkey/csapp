@@ -165,7 +165,7 @@ int tmin(void) {
  *   Rating: 1
  */
 int isTmax(int x) {
-  return !(~x ^ (x + 1));
+  return !(~x ^ (x + 1)) & !!(~x);
 }
 /* 
  * allOddBits - return 1 if all odd-numbered bits in word set to 1
@@ -176,7 +176,8 @@ int isTmax(int x) {
  *   Rating: 2
  */
 int allOddBits(int x) {
-  return 2;
+  int a = (0xaa<<24) + (0xaa<<16) + (0xaa<<8) + 0xaa;
+  return !((x & a) ^ a);
 }
 /* 
  * negate - return -x 
@@ -186,7 +187,7 @@ int allOddBits(int x) {
  *   Rating: 2
  */
 int negate(int x) {
-  return 2;
+  return ~x + 1;
 }
 //3
 /* 
@@ -199,7 +200,7 @@ int negate(int x) {
  *   Rating: 3
  */
 int isAsciiDigit(int x) {
-  return 2;
+  return !((x & ~0x07) ^ (0x03 << 4)) | !((x & ~0x01) ^ (0x07 << 3));
 }
 /* 
  * conditional - same as x ? y : z 
@@ -209,7 +210,7 @@ int isAsciiDigit(int x) {
  *   Rating: 3
  */
 int conditional(int x, int y, int z) {
-  return 2;
+  return ((~(!x) + 1) & z) | (~(~(!x) + 1) & y);
 }
 /* 
  * isLessOrEqual - if x <= y  then return 1, else return 0 
@@ -219,7 +220,11 @@ int conditional(int x, int y, int z) {
  *   Rating: 3
  */
 int isLessOrEqual(int x, int y) {
-  return 2;
+  int m = 0x01 << 31;
+  int sx = x & m;
+  int sy = y & m;
+  int s = sx ^ sy;
+  return (!s & !((y + ~x + 1) & m)) | (!!s & !sy);
 }
 //4
 /* 
@@ -231,7 +236,7 @@ int isLessOrEqual(int x, int y) {
  *   Rating: 4 
  */
 int logicalNeg(int x) {
-  return 2;
+  return ((x | (~x + 1)) >> 31) + 1;
 }
 /* howManyBits - return the minimum number of bits required to represent x in
  *             two's complement
