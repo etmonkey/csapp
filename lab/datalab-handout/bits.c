@@ -280,7 +280,12 @@ int howManyBits(int x) {  // 二分法
  *   Rating: 4
  */
 unsigned floatScale2(unsigned uf) {
-  return 2;
+  unsigned f0 = (uf << 1) + (uf & 0x80000000);
+  unsigned f1 = uf + 0x00800000;
+  unsigned res = f1;
+  if(!(uf & 0x7f800000)) res = f0;
+  if(!(~uf & 0x7f800000)) res = uf;
+  return res;
 }
 /* 
  * floatFloat2Int - Return bit-level equivalent of expression (int) f
@@ -295,7 +300,18 @@ unsigned floatScale2(unsigned uf) {
  *   Rating: 4
  */
 int floatFloat2Int(unsigned uf) {
-  return 2;
+  int fs, e, m, E, Es, i1;
+  fs = uf & 0x80000000;
+  fs = fs >> 31;
+  m = (uf & 0x007fffff) + (0x1 << 23);
+  e = (uf & 0x7f800000) >> 23;
+  E = e - 127;
+  Es = (E - 23) >> 31;
+  i1 = (Es & (m >> (23 - E))) | (~Es & (m << (E- 23)));
+  i1 = (fs & (~i1 + 1)) | (~fs & i1);
+  if(E > 31) return 0x80000000;
+  else if(E < 0) return 0;
+  return i1;
 }
 /* 
  * floatPower2 - Return bit-level equivalent of the expression 2.0^x
@@ -311,5 +327,8 @@ int floatFloat2Int(unsigned uf) {
  *   Rating: 4
  */
 unsigned floatPower2(int x) {
-    return 2;
+  if(x > 127) return 0x7f800000;
+  else if(x >= -126) return (x + 127) << 23;
+  else if(x >= -149) return 0x00000001 << (x + 149);
+  else return 0;
 }
